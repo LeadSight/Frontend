@@ -1,5 +1,5 @@
-const BASE_URL = 'https://backend-production-8bac.up.railway.app';
-const ML_URL = 'https://machine-learning-production-a7ab.up.railway.app';
+const BASE_URL = '....';
+const ML_URL = '....';
 
 async function fetchWithToken(url, token, options = {}) {
   return fetch(url, {
