@@ -9,7 +9,6 @@ const TableBase = ({
   renderExpanded,
   fit = false,
 }) => {
-  // compute recent-added customer ids and names from localStorage and promote them to top
   let recentIds = new Set();
   let recentNames = new Set();
   
@@ -48,139 +47,103 @@ const TableBase = ({
   const isRecentRow = (row) => {
     const rid = String(row[rowKey] ?? row.id ?? row.customerId ?? '');
     const name = String(row.customerName || row.name || row.custName || '').toLowerCase().trim();
-    
-    const matchId = recentIds.has(rid);
-    const matchName = name && recentNames.has(name);
-    
-    return matchId || matchName;
+    return recentIds.has(rid) || (name && recentNames.has(name));
   };
 
-  // promote recent rows to the top
   let sortedData = data;
   if ((recentIds.size > 0 || recentNames.size > 0) && Array.isArray(data) && data.length > 0) {
     const recent = [];
     const others = [];
     
     data.forEach((r) => {
-      if (isRecentRow(r)) {
-        recent.push(r);
-      } else {
-        others.push(r);
-      }
+      if (isRecentRow(r)) recent.push(r);
+      else others.push(r);
     });
     
     sortedData = [...recent, ...others];
   }
 
   return (
-    <div className="w-full">
-      {/* 
-        Horizontal scroll wrapper with shadow indicators
-        - Always allow horizontal scroll on small/medium screens (< 1024px)
-        - On large screens (>= 1024px), no horizontal scroll needed
-      */}
+    <div className="w-full relative">
+      {sortedData.map((row, i) => {
+        if (!isRecentRow(row)) return null;
+        const topPosition = 44 + (i * 56) + 28;
+
+        return (
+          <div
+            key={`badge-${row[rowKey] ?? i}`}
+            className="absolute left-0 z-20 pointer-events-none"
+            style={{ top: `${topPosition}px`, transform: 'translateY(-50%)' }}
+          >
+            <span className="inline-flex px-3 py-1.5 rounded bg-purple-600 text-white text-xs font-bold shadow-lg">
+              New
+            </span>
+          </div>
+        );
+      })}
+
       <div className="w-full overflow-x-auto lg:overflow-x-visible shadow-sm rounded-lg border border-gray-200">
-        {/* Add min-width to table to force scrolling on small screens */}
         <table
           className={`${fit ? "table-fixed" : "table-auto"} w-full`}
-          style={{ minWidth: '900px' }} // Force minimum width to trigger scroll on small screens
+          style={{ minWidth: '900px' }}
         >
-          {/* HEADER */}
           <thead className="bg-purple-100">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-sm font-semibold text-gray-700 select-none ${
+                  className={`px-4 py-3 text-sm font-semibold text-gray-700 ${
                     col.headerClassName ?? ""
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    {col.label}
-                  </div>
+                  {col.label}
                 </th>
               ))}
             </tr>
           </thead>
 
-          {/* BODY */}
           <tbody className="bg-white">
             {sortedData.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-4 py-8 text-center text-gray-500"
-                >
+                <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-500">
                   No data
                 </td>
               </tr>
             ) : (
-              sortedData.map((row, i) => {
-                const isRecent = isRecentRow(row);
-                // Count how many recent rows appear before this one
-                let recentIndex = 0;
-                if (isRecent) {
-                  for (let j = 0; j < i; j++) {
-                    if (isRecentRow(sortedData[j])) {
-                      recentIndex++;
-                    }
-                  }
-                }
-                
-                return (
-                  <React.Fragment key={row[rowKey] ?? i}>
-                    <tr
-                      onClick={() => onRowClick && onRowClick(row)}
-                      className={`border-b border-gray-100 hover:bg-purple-50 transition-colors ${
-                        onRowClick ? "cursor-pointer" : ""
-                      }`}
-                    >
-                      {columns.map((col, colIndex) => (
-                        <td
-                          key={col.key}
-                          className={`px-4 py-4 text-sm align-middle ${
-                            colIndex === 0 && isRecent ? "relative" : ""
-                          } ${fit ? "text-sm" : ""} ${col.cellClassName ?? ""}`}
-                          title={col.render ? undefined : row[col.key]}
-                        >
-                          {colIndex === 0 && isRecent ? (
-                            <div className="flex items-center gap-2">
-                              {/* Badge positioned inline for better mobile compatibility */}
-                              <span 
-                                className="inline-flex items-center justify-center px-2 py-1 rounded-full bg-purple-500 text-white text-xs font-bold shadow-md border border-white whitespace-nowrap"
-                              >
-                                New
-                              </span>
-                              {/* Actual cell content */}
-                              <span className="flex-1 min-w-0">
-                                {col.render ? col.render(row) : row[col.key] ?? "-"}
-                              </span>
-                            </div>
-                          ) : (
-                            col.render ? col.render(row) : row[col.key] ?? "-"
-                          )}
-                        </td>
-                      ))}
-                    </tr>
+              sortedData.map((row, i) => (
+                <React.Fragment key={row[rowKey] ?? i}>
+                  <tr
+                    onClick={() => onRowClick && onRowClick(row)}
+                    className={`border-b border-gray-100 hover:bg-purple-50 ${
+                      onRowClick ? "cursor-pointer" : ""
+                    }`}
+                  >
+                    {columns.map((col) => (
+                      <td
+                        key={col.key}
+                        className={`px-4 py-4 text-sm ${col.cellClassName ?? ""}`}
+                      >
+                        {col.render ? col.render(row) : row[col.key] ?? "-"}
+                      </td>
+                    ))}
+                  </tr>
 
-                    {expandedRow &&
-                      row[rowKey] === expandedRow &&
-                      renderExpanded && (
-                        <tr className="bg-gray-50">
-                          <td colSpan={columns.length} className="px-4 py-4">
-                            {renderExpanded(row)}
-                          </td>
-                        </tr>
-                      )}
-                  </React.Fragment>
-                );
-              })
+                  {expandedRow &&
+                    row[rowKey] === expandedRow &&
+                    renderExpanded && (
+                      <tr className="bg-gray-50">
+                        <td colSpan={columns.length} className="px-4 py-4">
+                          {renderExpanded(row)}
+                        </td>
+                      </tr>
+                    )}
+                </React.Fragment>
+              ))
             )}
           </tbody>
         </table>
       </div>
 
-      {/* Scroll hint for mobile users */}
       <div className="lg:hidden mt-2 text-center text-xs text-gray-500">
         ← Scroll horizontally to view all columns →
       </div>

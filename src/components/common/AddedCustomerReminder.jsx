@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const EXPIRY_MS = 1000 * 60 * 10; // 25 minutes
+const EXPIRY_MS = 1000 * 60 * 5; // 5 minutes
 
 const AddedCustomerReminder = () => {
   const [entries, setEntries] = useState([]);
@@ -216,7 +216,7 @@ const AddedCustomerReminder = () => {
             </div>
 
             <div className="text-xs text-gray-500 mt-2">
-              Access customer details by searching their name in the Promotions menu or Dashboard.
+              Access customer details by searching their name in the table of Promotions menu or Dashboard.
             </div>
             
             {/* Buttons */}

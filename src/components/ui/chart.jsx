@@ -1,11 +1,5 @@
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
-
-// Pastikan path ini sesuai dengan lokasi file utils Anda
-// Jika utils ada di src/lib/utils.js, maka gunakan ../../lib/utils
-// Jika utils ada di src/components/utils/utils.js, sesuaikan.
-// Asumsi saya berdasarkan chat sebelumnya, Anda punya utils di folder lib atau components/utils.
-// Coba path ini dulu (standard Shadcn):
 import { cn } from "../../lib/utils";
 
 // Format: { theme: string }

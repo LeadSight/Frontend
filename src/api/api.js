@@ -1,5 +1,5 @@
-const BASE_URL = 'http://localhost:5000';
-const ML_URL = 'http://localhost:8080';
+const BASE_URL = '....';
+const ML_URL = '.....';
 
 async function fetchWithToken(url, token, options = {}) {
   return fetch(url, {

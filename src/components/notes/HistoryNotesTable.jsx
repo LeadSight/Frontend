@@ -37,16 +37,30 @@ const HistoryNotesTable = ({ initialPageSize = 10 }) => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [sortOrder, setSortOrder] = useState('desc'); // 'asc' = oldest first, 'desc' = newest first
+  const [searchQuery, setSearchQuery] = useState('');
 
   const sortedNotes = useMemo(() => {
     const arr = Array.isArray(allNotes) ? [...allNotes] : [];
-    arr.sort((a, b) => {
+    
+    // Filter berdasarkan search query (nama nasabah atau ID)
+    const filtered = searchQuery.trim()
+      ? arr.filter((note) => {
+          const query = searchQuery.toLowerCase();
+          const custName = (note.customerName || '').toLowerCase();
+          const custId = (note.customerId || '').toString().toLowerCase();
+          return custName.includes(query) || custId.includes(query);
+        })
+      : arr;
+    
+    // Sort hasil filter
+    filtered.sort((a, b) => {
       const ta = a?.createdAt ? Date.parse(a.createdAt) : 0;
       const tb = b?.createdAt ? Date.parse(b.createdAt) : 0;
       return sortOrder === 'asc' ? ta - tb : tb - ta;
     });
-    return arr;
-  }, [allNotes, sortOrder]);
+    
+    return filtered;
+  }, [allNotes, sortOrder, searchQuery]);
 
   const totalItems = sortedNotes.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -58,9 +72,9 @@ const HistoryNotesTable = ({ initialPageSize = 10 }) => {
   };
 
   useEffect(() => {
-    // reset to first page when pageSize or sort changes
+    // reset to first page when pageSize, sort, or search changes
     setPage(1);
-  }, [pageSize, sortOrder]);
+  }, [pageSize, sortOrder, searchQuery]);
 
   return (
     <div className="mt-12">
@@ -80,6 +94,33 @@ const HistoryNotesTable = ({ initialPageSize = 10 }) => {
                   {notesLoading ? 'Refreshing...' : 'Refresh'}
                 </button>
               </div>
+            </div>
+
+            {/* Search Bar untuk History Notes */}
+            <div className="mb-4">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search for customers who have been promoted (by name or ID)"
+                  className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200"
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              {searchQuery && (
+                <div className="mt-2 text-sm text-gray-400">
+                  Menampilkan {totalItems} dari {allNotes.length} riwayat promosi
+                </div>
+              )}
             </div>
 
             <table className="min-w-full text-left text-sm">
@@ -112,7 +153,9 @@ const HistoryNotesTable = ({ initialPageSize = 10 }) => {
               <tbody>
                 {visibleNotes.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-gray-400">No history notes available</td>
+                    <td colSpan={5} className="px-4 py-6 text-center text-gray-400">
+                      {searchQuery ? 'Tidak ada riwayat promosi yang cocok dengan pencarian' : 'No history notes available'}
+                    </td>
                   </tr>
                 ) : (
                   visibleNotes.map((note, idx) => (

@@ -79,16 +79,11 @@ export function CustomersProvider({ children }) {
         customer.category = customer.probability > 50 ? 'Priority' : 'Non-Priority';
       });
 
-      const sorted = [...updatedList].sort(
-        (a, b) => b.probability - a.probability
-      );
-
+      // Don't sort here - the backend already returns data sorted by probability
+      // Just use the index from the returned data to calculate global rank
       const offset = (page - 1) * pageSize;
-      sorted.forEach((customer, index) => {
-        const realIndex = updatedList.findIndex((c) => c.id === customer.id);
-        if (realIndex !== -1) {
-          updatedList[realIndex].originalRank = offset + index + 1; // continuous rank across pages
-        }
+      updatedList.forEach((customer, index) => {
+        customer.originalRank = offset + index + 1; // continuous rank across pages based on backend ordering
       });
 
       return updatedList;

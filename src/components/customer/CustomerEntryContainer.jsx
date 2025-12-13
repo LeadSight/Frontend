@@ -34,7 +34,7 @@ const CustomerEntryContainer = () => {
   const [form, setForm] = useState(defaultForm);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const [predictedScore, setPredictedScore] = useState(null);
+  const [setPredictedScore] = useState(null);
   const [errors, setErrors] = useState({});
   const [showInfoModal, setShowInfoModal] = useState(false);
   // no local reminder UI here; global AddedCustomerReminder component will display reminders
