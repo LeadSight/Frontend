@@ -1,5 +1,5 @@
-const BASE_URL = '....';
-const ML_URL = '.....';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
+const ML_URL = import.meta.env.VITE_ML_BASE_URL?.replace(/\/+$/, '') ?? '';
 
 async function fetchWithToken(url, token, options = {}) {
   return fetch(url, {
