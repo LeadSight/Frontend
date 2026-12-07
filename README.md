@@ -84,7 +84,9 @@ src/
 
 ## 7. Integrasi Backend & ML
 
-* **API:** `src/api/api.js`
+* **API:** `src/api/api.js` (base path is configured with `VITE_API_BASE_URL` in `.env`)
+* **Railway backend:** set `BASE_URL` to the public HTTPS domain without `:5000`. Vite proxies `/api/backend` locally, and `api/backend/[...path].js` proxies it in Vercel production. Set `BASE_URL` as a Vercel environment variable for production; the backend host is not hardcoded in deployment configuration.
+* **Local server CORS:** configure allowed origins as a comma-separated `CORS_ORIGINS` environment variable. The deployed Railway backend needs the same setting in its own project/runtime; this frontend repository cannot change that deployment's CORS policy.
 * **Pattern:** gunakan hook (`useCustomers`) atau util (`lib/utils.js`)
 * **Auth:** token di `AuthContext.jsx`, hindari localStorage untuk data sensitif
 * **ML endpoint:** `/ml/predict`

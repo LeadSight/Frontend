@@ -10,34 +10,34 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     async function checkAuth() {
-      let activeToken = token;
-    
-      if (!activeToken) {
-        const newToken = await refreshToken();
-        if (!newToken) { 
-          setIsLoading(false);
-          return;
+      try {
+        let activeToken = token;
+
+        if (!activeToken) {
+          activeToken = await refreshToken();
         }
-        activeToken = newToken;
-      }      
-      
-      const { error, data } = await getUserLogged(activeToken);
-      
-      if (!error) {
-        setUser(data.user);
-        
-      } else {
-        console.log("Access token expired, trying refresh...");
-        const newToken = await refreshToken();
-    
-        if (newToken) {
-          const { error: retryError, data: retryData } = await getUserLogged(newToken);
-          if (!retryError) setUser(retryData.user);
+
+        if (activeToken) {
+          const { error, data } = await getUserLogged(activeToken);
+
+          if (!error) {
+            setUser(data.user);
+          } else {
+            const newToken = await refreshToken();
+
+            if (newToken) {
+              const { error: retryError, data: retryData } = await getUserLogged(newToken);
+              if (!retryError) setUser(retryData.user);
+            }
+          }
         }
+      } catch (error) {
+        console.error("Failed to restore authentication session", error);
+      } finally {
+        setIsLoading(false);
       }
-    
-      setIsLoading(false);
     }
+
     checkAuth();
   }, [token]);
 

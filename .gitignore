@@ -26,6 +26,8 @@ dist-ssr/
 # Backend (ignored)
 # =====================
 Backend
+!api/backend/
+!api/backend/**
 
 # =====================
 # Archives
@@ -34,6 +36,7 @@ Backend
 
 .env.production
 .env
+.env.example
 
 README_FE.md
 
